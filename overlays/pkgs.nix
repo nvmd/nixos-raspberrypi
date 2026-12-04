@@ -100,13 +100,13 @@ final: prev: {
 
   libcamera_rpi = prev.libcamera.overrideAttrs (old: rec {
     pname = old.pname + "-rpi";
-    version = "0.7.0+rpt20260205";
+    version = "0.8.0+rpt20261104";
 
     src = prev.fetchFromGitHub {
       owner = "raspberrypi";
       repo = "libcamera";
       rev = "v${version}";
-      hash = "sha256-ZSKNeFDedqzcVxoLPap2dMjq+F3C1eQ+HikEKuGBOyM=";
+      hash = "sha256-mw712B2f6nAOdoulJESYIf7+vbLGIafsMX4XXfOP4LI=";
     };
 
     mesonFlags = old.mesonFlags ++ [
