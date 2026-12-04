@@ -54,7 +54,10 @@ stdenvNoCC.mkDerivation (finalAttrs: {
     tmpfiles_usr_lib_src=usr/lib/tmpfiles.d
     declare -a tmpfiles_usr_lib=(
       ${if withCpuGovernorConfig then "raspberrypi-sys-mods-ondemand-governor.conf" else ""}
-      sys-kernel-debug.conf
+
+      # Gives Raspberry Pi OS's `sudo` group read access to debugfs. NixOS
+      # has no such group.
+      # sys-kernel-debug.conf
     )
 
     for i in "''${rules_usr_lib[@]}"; do
