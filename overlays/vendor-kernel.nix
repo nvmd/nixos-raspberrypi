@@ -31,7 +31,7 @@ let
       inherit (import ../pkgs/linux-rpi/linux-patches.nix { inherit pkgs; }) tools_128bit_types;
       needs_tools_128bit_types =
         let
-          # isn't needed for 6.* kernels starting from the ones 
+          # isn't needed for 6.* kernels starting from the ones
           # introduced in https://github.com/NixOS/nixpkgs/pull/592004
           until =
             {
