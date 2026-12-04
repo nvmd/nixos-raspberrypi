@@ -22,4 +22,7 @@ callPackage ./ffmpeg-rpi.nix {
   version = ffmpegVersion;
   source = rpiFfmpegSrc;
   inherit ffmpegVariant;
+  # nixpkgs' texinfo-7.1.patch targets doc/t2h.pm from 4.4.8, but
+  # rpi-ffmpeg 4.4 is based on 4.4.3. Docs are disabled anyway.
+  excludePatches = [ "texinfo-7.1.patch" ];
 }
