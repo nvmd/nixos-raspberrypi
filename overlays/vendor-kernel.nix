@@ -49,6 +49,18 @@ let
                 ++ pkgs.lib.optional (
                   pkgs.kernelPatches ? tools_128bit_types && pkgs.lib.versionOlder argsFor.modDirVersion "7.3"
                 ) tools_128bit_types;
+              # Explicitly disable these Pi 5's RP1 chip drivers on 32-bit ARM, enforcing the vendor kernel config
+              # No 32-bit Pi device has a RP1 chip, but nixpkgs enables every driver it
+              # can as a module, and these three divide 64-bit numbers in a
+              # way that breaks on 32-bit ARM ("__aeabi_uldivmod undefined").
+              structuredExtraConfig = pkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isAarch32 (
+                with pkgs.lib.kernel;
+                {
+                  PWM_RP1 = option no;
+                  I2C_DESIGNWARE_CORE = option no;
+                  VIDEO_RP1_CFE_DOWNSTREAM = option no;
+                }
+              );
               inherit rpiModel;
             }
             argsFor
