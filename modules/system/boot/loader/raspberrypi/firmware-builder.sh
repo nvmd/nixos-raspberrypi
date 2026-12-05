@@ -21,6 +21,15 @@ while getopts "c:d:r" opt; do
     esac
 done
 
+# Check if /boot/firmware is a mountpoint, but only if -d not given. Convention
+# on Raspberry Pi is to mount boot partition at /boot/firmware.
+if [ "$target" = "/boot/firmware" ]; then
+	if [ "$(stat -c%d "$target")" = "$(stat -c%d "$target/..")" ]; then
+		echo "expected boot partition to be mounted at $target, but it is not a mountpoint; quitting"
+		exit 1
+	fi
+fi
+
 # Copy a file from the Nix store to $target.
 declare -A filesCopied
 
