@@ -213,6 +213,31 @@ Network access to Raspberry Pi Zero2 (RPi02) boards is also possible via USB Gad
 
 `.#nixosConfigurations.rpi{02,4,5}-installer.config.system.build.toplevel` are included in the binary cache.
 
+## Building an SD image from your own configuration
+
+The `sd-image` module can be added to an existing Raspberry Pi NixOS configuration. Import it alongside the board support module, rather than importing one of the full installer configurations:
+
+```nix
+nixosConfigurations.rpi5-demo = nixos-raspberrypi.lib.nixosSystem {
+  specialArgs = inputs;
+  modules = [
+    nixos-raspberrypi.nixosModules.raspberry-pi-5.base
+    nixos-raspberrypi.nixosModules.sd-image
+
+    # Your normal configuration, for example:
+    # ./configuration.nix
+  ];
+};
+```
+
+Build the image from the flake containing this configuration:
+
+```console
+nix --accept-flake-config build .#nixosConfigurations.rpi5-demo.config.system.build.sdImage
+```
+
+The resulting image is written below `result/sd-image/`. Board-specific settings come from the selected board module; the `custom-user-config` module used by the installer images is not required for this setup. Building an AArch64 image on another architecture requires an appropriate Nix builder or emulation.
+
 # NixOS configuration examples
 
 Sophisticated demo configurations are available in <https://github.com/nvmd/nixos-raspberrypi-demo>.
