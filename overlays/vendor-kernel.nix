@@ -100,6 +100,12 @@ in
 final: prev:
 prev.lib.mergeAttrsList (
   builtins.concatLists [
+    (mkLinuxFor final "6_18_67" [
+      "02"
+      "3"
+      "4"
+      "5"
+    ])
     (mkLinuxFor final "6_18_64" [
       "02"
       "3"
