@@ -28,6 +28,18 @@ let
       });
     };
 
+  # `debian/rpi-brcmfmac.conf` of firmware-nonfree: the brcmfmac module options
+  # Raspberry Pi OS applies since firmware-nonfree 2025-04-08
+  withBrcmfmacModprobeConfig = old: {
+    postInstall = (old.postInstall or "") + ''
+      install -Dm644 "$NIX_BUILD_TOP/firmware-nonfree/debian/rpi-brcmfmac.conf" \
+        "$out/lib/modprobe.d/rpi-brcmfmac.conf"
+    '';
+    passthru = (old.passthru or { }) // {
+      brcmfmacModprobeConfig = "lib/modprobe.d/rpi-brcmfmac.conf";
+    };
+  };
+
 in
 final: prev:
 prev.lib.mergeAttrsList (map (firmwareVersion prev) allFirmware)
@@ -66,6 +78,7 @@ prev.lib.mergeAttrsList (map (firmwareVersion prev) allFirmware)
         firmware-nonfree/debian/added-firmware/cypress \
         firmware-nonfree/debian/config/brcm80211/
     '';
+    inherit (withBrcmfmacModprobeConfig old) postInstall passthru;
   });
 
   raspberrypiWirelessFirmware_20260321 = prev.raspberrypiWirelessFirmware.overrideAttrs (old: {
@@ -90,6 +103,7 @@ prev.lib.mergeAttrsList (map (firmwareVersion prev) allFirmware)
         hash = "sha256-OtA8yHvfusGP/ucf8Exzi+nSUmNoYp10u+luC2gbNZc=";
       })
     ];
+    inherit (withBrcmfmacModprobeConfig old) postInstall passthru;
   });
 
   raspberrypiWirelessFirmware_20251008 = prev.raspberrypiWirelessFirmware.overrideAttrs (old: {
@@ -138,6 +152,7 @@ prev.lib.mergeAttrsList (map (firmwareVersion prev) allFirmware)
       })
     ];
     __intentionallyOverridingVersion = true;
+    inherit (withBrcmfmacModprobeConfig old) postInstall passthru;
   });
 
   raspberrypiWirelessFirmware_20241223 = prev.raspberrypiWirelessFirmware.overrideAttrs (old: {

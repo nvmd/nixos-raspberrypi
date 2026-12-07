@@ -114,6 +114,7 @@
           display-vc4 = import ./modules/display-vc4.nix;
           display-rp1 = import ./modules/raspberry-pi-5/display-rp1.nix;
           bluetooth = import ./modules/bluetooth.nix;
+          wireless = import ./modules/wireless.nix;
           page-size-16k = import ./modules/raspberry-pi-5/page-size-16k.nix;
         };
 
@@ -121,18 +122,21 @@
           base = import ./modules/raspberry-pi-4.nix;
           display-vc4 = import ./modules/display-vc4.nix;
           bluetooth = import ./modules/bluetooth.nix;
+          wireless = import ./modules/wireless.nix;
           # work-in-progress, untested
           case-argonone = import ./modules/case-argononev2.nix { inherit argononed; };
         };
 
         raspberry-pi-3 = {
           base = import ./modules/raspberry-pi-3.nix;
+          wireless = import ./modules/wireless.nix;
         };
 
         raspberry-pi-02 = {
           base = import ./modules/raspberry-pi-02.nix;
           display-vc4 = import ./modules/display-vc4.nix;
           bluetooth = import ./modules/bluetooth.nix;
+          wireless = import ./modules/wireless.nix;
         };
       };
 
