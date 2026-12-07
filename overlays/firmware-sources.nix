@@ -3,6 +3,14 @@
 [
   {
     # this release is untagged in the upstream
+    # matches unstable kernel `raspberrypi/linux` 6.18.67
+    # see `extra/git_hash`
+    version = "0-unstable-20261207";
+    rev = "74dbb88c307794a1675eca03a66d63bf304fd5ef";
+    srcHash = "sha256-6QMSa+v80TAgyRiMzl53zgzb3+j2O5/UPfmpGHnLgzU=";
+  }
+  {
+    # this release is untagged in the upstream
     # matches unstable kernel `raspberrypi/linux` 6.18.64
     # see `extra/git_hash`
     version = "0-unstable-20261118";
