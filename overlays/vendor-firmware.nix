@@ -33,6 +33,41 @@ final: prev:
 prev.lib.mergeAttrsList (map (firmwareVersion prev) allFirmware)
 // {
 
+  raspberrypiWirelessFirmware_20261123 = prev.raspberrypiWirelessFirmware.overrideAttrs (old: {
+    version = "2026-11-23";
+    srcs = [
+      # https://github.com/RPi-Distro/bluez-firmware/commits/pios/trixie
+      # 1.2-13+rpt3 release – 20261123
+      (prev.fetchFromGitHub {
+        name = "bluez-firmware";
+        owner = "RPi-Distro";
+        repo = "bluez-firmware";
+        rev = "924fde7d1f0613d796e4512ac44ac33e4b91c4e3";
+        hash = "sha256-Ff0pzWidPgoEXpBqh81jmQWcpW90J1hH+gY61Wb8TEk=";
+      })
+      # https://github.com/RPi-Distro/firmware-nonfree/commits/trixie
+      # 1:20260519-1~bpo13+1+rpt3 - 20261123
+      (prev.fetchFromGitHub {
+        name = "firmware-nonfree";
+        owner = "RPi-Distro";
+        repo = "firmware-nonfree";
+        rev = "b1833f18a816cf8fd73ca86e27f9eecea11bf991";
+        hash = "sha256-fe2oZV/qPBkemtG34cx9s2+4RhMn5XF0zl3EkmFDiZg=";
+      })
+    ];
+    # firmware-nonfree moved the added firmware from `debian/config/brcm80211/`
+    # to `debian/added-firmware/` (RPi-Distro/firmware-nonfree@650c376c4),
+    # recreate the old layout expected by the nixpkgs' `installPhase`.
+    # `debian/added-firmware/` contains other vendors' firmware as well,
+    # copy only `brcm` and `cypress`
+    postUnpack = (old.postUnpack or "") + ''
+      mkdir -p firmware-nonfree/debian/config/brcm80211
+      cp -r firmware-nonfree/debian/added-firmware/brcm \
+        firmware-nonfree/debian/added-firmware/cypress \
+        firmware-nonfree/debian/config/brcm80211/
+    '';
+  });
+
   raspberrypiWirelessFirmware_20260321 = prev.raspberrypiWirelessFirmware.overrideAttrs (old: {
     version = "2026-03-21";
     srcs = [
