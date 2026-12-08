@@ -24,6 +24,7 @@ let
 in
 listToAttrsWLVer [
   linux.v6_18_67
+  linux.v6_18_65
   linux.v6_18_64
   linux.v6_18_59
   linux.v6_18_52

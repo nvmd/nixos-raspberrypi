@@ -46,12 +46,17 @@ final: prev: {
 
   linuxAndFirmware = prev.lib.mergeAttrsList [
 
-    { default = final.linuxAndFirmware.v6_18_64; }
+    { default = final.linuxAndFirmware.v6_18_65; }
 
     { latest = final.linuxAndFirmware.v6_18_67; }
 
     (mkBundle final "v6_18_67" {
       fw = final.raspberrypifw_20261207;
+      wFw = final.raspberrypiWirelessFirmware_20261123;
+    })
+
+    (mkBundle final "v6_18_65" {
+      fw = final.raspberrypifw_20261123;
       wFw = final.raspberrypiWirelessFirmware_20261123;
     })
 

@@ -106,6 +106,12 @@ prev.lib.mergeAttrsList (
       "4"
       "5"
     ])
+    (mkLinuxFor final "6_18_65" [
+      "02"
+      "3"
+      "4"
+      "5"
+    ])
     (mkLinuxFor final "6_18_64" [
       "02"
       "3"

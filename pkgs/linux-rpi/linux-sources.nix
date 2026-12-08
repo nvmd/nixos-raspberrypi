@@ -6,6 +6,12 @@
     srcHash = "sha256-isDmL4Xw+MwPcHkqB9KNpnk34Gxx4I2q72ZEs/OgS+c=";
   }
   {
+    # https://github.com/raspberrypi/linux/releases/tag/stable_20261127
+    modDirVersion = "6.18.65";
+    tag = "stable_20261127";
+    srcHash = "sha256-VbyXdyMxhWvNv3GGJvs0D330xzc1pwP6IpXpe2Q/o4g=";
+  }
+  {
     modDirVersion = "6.18.64";
     tag = "unstable_20261118";
     rev = "71edfd62996a0d816039c9c1092222f3795fa2fc";

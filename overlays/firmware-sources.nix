@@ -11,6 +11,14 @@
   }
   {
     # this release is untagged in the upstream
+    # matches stable kernel `raspberrypi/linux` 6.18.65
+    # (from https://github.com/raspberrypi/linux/releases/tag/stable_20261127)
+    version = "0-unstable-20261123";
+    rev = "79fd4c011356223ae4f50f3c714690d29a429ce3";
+    srcHash = "sha256-vz+OKv6AWuuW8+zmIp5B90vuIBr8Fb39l6iaU/xCBAg=";
+  }
+  {
+    # this release is untagged in the upstream
     # matches unstable kernel `raspberrypi/linux` 6.18.64
     # see `extra/git_hash`
     version = "0-unstable-20261118";
