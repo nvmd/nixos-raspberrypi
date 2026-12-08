@@ -55,6 +55,11 @@ final: prev: {
       wFw = final.raspberrypiWirelessFirmware_20261123;
     })
 
+    (mkBundle final "v6_18_65" {
+      fw = final.raspberrypifw_20261123;
+      wFw = final.raspberrypiWirelessFirmware_20261123;
+    })
+
     (mkBundle final "v6_18_64" {
       fw = final.raspberrypifw_20261118;
       wFw = final.raspberrypiWirelessFirmware_20260321;
