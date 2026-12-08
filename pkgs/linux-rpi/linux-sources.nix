@@ -1,5 +1,11 @@
 [
   {
+    modDirVersion = "6.18.67";
+    tag = "unstable_20261207";
+    rev = "f8b8166895782b81d2e3fb5cc08ee0320298bd98";
+    srcHash = "sha256-isDmL4Xw+MwPcHkqB9KNpnk34Gxx4I2q72ZEs/OgS+c=";
+  }
+  {
     modDirVersion = "6.18.64";
     tag = "unstable_20261118";
     rev = "71edfd62996a0d816039c9c1092222f3795fa2fc";
