@@ -3,6 +3,30 @@
 [
   {
     # this release is untagged in the upstream
+    # matches unstable kernel `raspberrypi/linux` 6.18.67
+    # see `extra/git_hash`
+    version = "0-unstable-20261207";
+    rev = "74dbb88c307794a1675eca03a66d63bf304fd5ef";
+    srcHash = "sha256-6QMSa+v80TAgyRiMzl53zgzb3+j2O5/UPfmpGHnLgzU=";
+  }
+  {
+    # this release is untagged in the upstream
+    # matches stable kernel `raspberrypi/linux` 6.18.65
+    # (from https://github.com/raspberrypi/linux/releases/tag/stable_20261127)
+    version = "0-unstable-20261123";
+    rev = "79fd4c011356223ae4f50f3c714690d29a429ce3";
+    srcHash = "sha256-vz+OKv6AWuuW8+zmIp5B90vuIBr8Fb39l6iaU/xCBAg=";
+  }
+  {
+    # this release is untagged in the upstream
+    # matches unstable kernel `raspberrypi/linux` 6.18.64
+    # see `extra/git_hash`
+    version = "0-unstable-20261118";
+    rev = "4a44943386efa917f012ec55aba8b51f750be0f7";
+    srcHash = "sha256-VySjjETM4oiVXxVURz4xw1SA9cq9QrDxqD7GTMWizwM=";
+  }
+  {
+    # this release is untagged in the upstream
     # matches unstable kernel `raspberrypi/linux` 6.18.59
     # see `extra/git_hash`
     version = "0-unstable-20261027";

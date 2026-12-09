@@ -1,5 +1,23 @@
 [
   {
+    modDirVersion = "6.18.67";
+    tag = "unstable_20261207";
+    rev = "f8b8166895782b81d2e3fb5cc08ee0320298bd98";
+    srcHash = "sha256-isDmL4Xw+MwPcHkqB9KNpnk34Gxx4I2q72ZEs/OgS+c=";
+  }
+  {
+    # https://github.com/raspberrypi/linux/releases/tag/stable_20261127
+    modDirVersion = "6.18.65";
+    tag = "stable_20261127";
+    srcHash = "sha256-VbyXdyMxhWvNv3GGJvs0D330xzc1pwP6IpXpe2Q/o4g=";
+  }
+  {
+    modDirVersion = "6.18.64";
+    tag = "unstable_20261118";
+    rev = "71edfd62996a0d816039c9c1092222f3795fa2fc";
+    srcHash = "sha256-q3/5B9N5QOYddqdlP1HV58KYONhydiAH38QNSC1JWpk=";
+  }
+  {
     modDirVersion = "6.18.59";
     tag = "unstable_20261026";
     rev = "9b488bc7a1e9b61713082f3e6c4361988d62f77b";

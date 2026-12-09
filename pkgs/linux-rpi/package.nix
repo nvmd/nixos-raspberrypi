@@ -40,7 +40,9 @@ let
         "02" = mkConfig "bcm2709";
         "2" = mkConfig "bcm2709";
         "3" = mkConfig "bcm2709";
-        "4" = mkConfig "bcm2711";
+        # Raspberry Pi removed the 32-bit bcm2711_defconfig in kernel 6.18.
+        # From 6.18 on, the general 32-bit bcm2709_defconfig supports the Pi 4.
+        "4" = mkConfig (if lib.versionAtLeast modDirVersion "6.18" then "bcm2709" else "bcm2711");
       };
       aarch64 = {
         "02" = mkConfig "bcm2711";

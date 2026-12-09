@@ -103,18 +103,22 @@ See also: <https://github.com/nvmd/nixos-raspberrypi-demo>, [Installers and exam
 ## Choosing modules corresponding to your hardware
 
 See `flake.nix`, `nixosModules` for a full list of configuration modules for your hardware.
-Here is the list of the most important:
+Here is the list of the most important, where `<board>` is one of the:
+* `raspberry-pi-02`
+* `raspberry-pi-3`
+* `raspberry-pi-4`
+* `raspberry-pi-5`
 
 ```nix
 imports = with nixos-raspberrypi.nixosModules; [
   # Base board support modules
-  raspberry-pi-02.base
-  raspberry-pi-3.base
-  raspberry-pi-4.base
-  raspberry-pi-5.base
+  <board>.base
 
   # (Potentially) All boards
   usb-gadget-ethernet # Configures USB Gadget/Ethernet - Ethernet emulation over USB
+  <board>.wireless  # Optional `brcmfmac` wifi kernel module
+                    # configuration as provided by firmware-nonfree
+  <board>.bluetooth
 
   # RPi4:
   # import this if you have the display, on rpi4 this is the only display configuration option

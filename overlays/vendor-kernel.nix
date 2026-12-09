@@ -25,6 +25,24 @@ let
     pkgs: version: models:
     let
       argsFor = (import ../pkgs/linux-rpi/kernels.nix { inherit pkgs; })."v${version}";
+      # linux-headers >= 7.3 use __u128 in arm64 UAPI headers, older
+      # kernel trees lack the matching typedef in tools/
+      # apply the same patch as nixos did https://github.com/NixOS/nixpkgs/pull/581990 (removed in https://github.com/NixOS/nixpkgs/pull/592284)
+      inherit (import ../pkgs/linux-rpi/linux-patches.nix { inherit pkgs; }) tools_128bit_types;
+      needs_tools_128bit_types =
+        let
+          # isn't needed for 6.* kernels starting from the ones
+          # introduced in https://github.com/NixOS/nixpkgs/pull/592004
+          until =
+            {
+              "6.1" = "6.1.193";
+              "6.6" = "6.6.163";
+              "6.12" = "6.12.119";
+              "6.18" = "6.18.65";
+            }
+            .${pkgs.lib.versions.majorMinor argsFor.modDirVersion} or "7.3";
+        in
+        pkgs.lib.versionOlder argsFor.modDirVersion until;
       linuxVersionForModel = rpiModel: {
         # in nixpkgs this is also in pkgs.linuxKernel.packages.<...>
         # see also https://github.com/NixOS/nixos-hardware/pull/927
@@ -37,10 +55,25 @@ let
           recursiveMerge pkgs [
             {
               # argsOverride = argsFor.argsOverride;
-              kernelPatches = with pkgs.kernelPatches; [
-                bridge_stp_helper
-                request_key_helper
-              ];
+              kernelPatches =
+                with pkgs.kernelPatches;
+                [
+                  bridge_stp_helper
+                  request_key_helper
+                ]
+                ++ pkgs.lib.optional (needs_tools_128bit_types) tools_128bit_types;
+              # Explicitly disable these Pi 5's RP1 chip drivers on 32-bit ARM, enforcing the vendor kernel config
+              # No 32-bit Pi device has a RP1 chip, but nixpkgs enables every driver it
+              # can as a module, and these three divide 64-bit numbers in a
+              # way that breaks on 32-bit ARM ("__aeabi_uldivmod undefined").
+              structuredExtraConfig = pkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isAarch32 (
+                with pkgs.lib.kernel;
+                {
+                  PWM_RP1 = option no;
+                  I2C_DESIGNWARE_CORE = option no;
+                  VIDEO_RP1_CFE_DOWNSTREAM = option no;
+                }
+              );
               inherit rpiModel;
             }
             argsFor
@@ -67,6 +100,24 @@ in
 final: prev:
 prev.lib.mergeAttrsList (
   builtins.concatLists [
+    (mkLinuxFor final "6_18_67" [
+      "02"
+      "3"
+      "4"
+      "5"
+    ])
+    (mkLinuxFor final "6_18_65" [
+      "02"
+      "3"
+      "4"
+      "5"
+    ])
+    (mkLinuxFor final "6_18_64" [
+      "02"
+      "3"
+      "4"
+      "5"
+    ])
     (mkLinuxFor final "6_18_59" [
       "02"
       "3"
