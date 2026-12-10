@@ -2,6 +2,8 @@
   lib,
   fetchFromGitHub,
   rustPlatform,
+  pkg-config,
+  zstd,
 }:
 
 rustPlatform.buildRustPackage rec {
@@ -16,6 +18,11 @@ rustPlatform.buildRustPackage rec {
   };
 
   cargoHash = "sha256-qdx6341o7gluFyCkmF9iY8qqvgNieADYv0X+HkIn2lM=";
+
+  # Since nixos 26.11 the cargo setup hook sets ZSTD_SYS_USE_PKG_CONFIG=1,
+  # making zstd-sys link the system zstd, found with pkg-config.
+  nativeBuildInputs = [ pkg-config ];
+  buildInputs = [ zstd ];
 
   postPatch = ''
     sed -e 's#.*replace-with.*##' -i .cargo/config.toml
