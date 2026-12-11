@@ -217,6 +217,45 @@ Network access to Raspberry Pi Zero2 (RPi02) boards is also possible via USB Gad
 
 `.#nixosConfigurations.rpi{02,4,5}-installer.config.system.build.toplevel` are included in the binary cache.
 
+## Building an SD image of your own configuration
+
+The installer images above are built from the `sd-image` module, which can also be used standalone: import `nixos-raspberrypi.nixosModules.sd-image` into your own configuration to get an SD card image containing exactly that configuration, instead of the generic installer.
+
+`nixosModules.sd-image` is a Raspberry Pi version of nixpkgs' `installer/sd-card/sd-image-aarch64.nix`: it imports nixpkgs' `sd-image.nix` (so the usual `sdImage.*` options apply) and takes care of the Raspberry Pi firmware partition and the bootloader of this flake. You do not need to import `sd-image-aarch64.nix` from nixpkgs (it does not support the RPi5).
+
+```nix
+nixosConfigurations.rpi5-demo = nixos-raspberrypi.lib.nixosSystem {
+  specialArgs = inputs;
+  modules = [
+    {
+      imports = with nixos-raspberrypi.nixosModules; [
+        raspberry-pi-5.base
+        sd-image   # <- adds the sd-image build to this configuration
+      ];
+    }
+
+    # ... the rest of your configuration
+  ];
+};
+```
+
+The image is then available as `config.system.build.sdImage`, so it can be built with:
+
+```
+nix --accept-flake-config build .#nixosConfigurations.rpi5-demo.config.system.build.sdImage
+```
+
+or exposed as a flake output of its own:
+
+```nix
+images.rpi5-demo = self.nixosConfigurations.rpi5-demo.config.system.build.sdImage;
+# nix build .#images.rpi5-demo
+```
+
+The resulting image is in `result/sd-image/`. Write it to the SD card as usual (e.g. with `dd`, after decompressing it if it is a `.zst` file). To update a running system afterwards, use `nixos-rebuild switch --flake .#rpi5-demo` as with any other NixOS configuration.
+
+Note that the installer configurations (`rpi{02,4,5}-installer`) use this module internally, and are not meant to be consumed directly: use them as examples, or as a starting point.
+
 # NixOS configuration examples
 
 Sophisticated demo configurations are available in <https://github.com/nvmd/nixos-raspberrypi-demo>.
