@@ -1,0 +1,39 @@
+name: Nix build and push to Cachix
+description: Set up Nix and Cachix to push the built derivations to the binary cache
+
+inputs:
+  build-targets:
+    description: Build targets, separated by whitespace or newlines, built sequentially
+    required: true
+  cachix-name:
+    description: Cachix cache name
+    required: true
+  cachix-auth-token:
+    description: Cachix auth token
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - uses: ./.github/actions/setup-nix-action
+    - uses: cachix/cachix-action@ae1cbf444b9889291590b7d87f4b676406df16aa # v17
+      with:
+        name: ${{ inputs.cachix-name }}
+        authToken: ${{ inputs.cachix-auth-token }}
+    - name: Build
+      shell: bash
+      env:
+        TARGETS: ${{ inputs.build-targets }}
+      run: |
+        build() {
+          # several attempts to work around the intermittent failures
+          # caused by libadwaita, see https://github.com/NixOS/nixpkgs/issues/581920
+          for attempt in 1 2; do
+            nix --accept-flake-config build "$1" && return 0
+            echo "::warning::nix build $1: attempt $attempt failed"
+          done
+          return 1
+        }
+        for target in $TARGETS; do
+          build "$target" || exit 1
+        done

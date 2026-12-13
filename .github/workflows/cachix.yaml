@@ -11,34 +11,24 @@ concurrency:
 jobs:
   build-raspberrypi-kernel:
     strategy:
-      # Continue with the remaining packages if one fails
-      fail-fast: false
-
+      fail-fast: false  # Continue with the remaining packages if one fails
       matrix:
-        # ~1.5 hours per job—well under the 6-hour per-job time limit.
         version: ["02", "3", "4", "5"]
-
     runs-on: ubuntu-24.04-arm
-
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: ./.github/actions/setup-nix-action
-      - uses: cachix/cachix-action@ae1cbf444b9889291590b7d87f4b676406df16aa # v17
+      - uses: ./.github/actions/nix-build-cachix
         with:
-          name: "${{ secrets.CACHIX_CACHE_NAME }}"
-          # # if you chose signing key for write access
-          # signingkey: "${{ secrets.cachix_signing_key }}"
-          # # if you chose api tokens for write access or if you have a private cache
-          authtoken: ${{ secrets.cachix_auth_token }}
-      - run: nix --accept-flake-config build .#packages.aarch64-linux.linux_rpi${{ matrix.version }}
-      - run: nix --accept-flake-config build .#nixosConfigurations.rpi${{ matrix.version }}-installer.config.boot.kernelPackages.kernel
-      - run: nix --accept-flake-config build .#nixosConfigurations.rpi${{ matrix.version }}-installer.config.boot.kernelPackages.kernel.modules
+          cachix-name: ${{ secrets.CACHIX_CACHE_NAME }}
+          cachix-auth-token: ${{ secrets.CACHIX_AUTH_TOKEN }}
+          build-targets: |
+            .#packages.aarch64-linux.linux_rpi${{ matrix.version }}
+            .#nixosConfigurations.rpi${{ matrix.version }}-installer.config.boot.kernelPackages.kernel
+            .#nixosConfigurations.rpi${{ matrix.version }}-installer.config.boot.kernelPackages.kernel.modules
 
   build-vendor-packages-1:
     strategy:
-      # Continue with the remaining packages if one fails
       fail-fast: false
-
       matrix:
         package:
           - raspberrypifw # ~1 minutes
@@ -55,54 +45,36 @@ jobs:
           - libcamera # ~3 minutes
           - libpisp # ~1 minutes
           # - libraspberrypi
-
     runs-on: ubuntu-24.04-arm
-
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: ./.github/actions/setup-nix-action
-      - uses: cachix/cachix-action@ae1cbf444b9889291590b7d87f4b676406df16aa # v17
+      - uses: ./.github/actions/nix-build-cachix
         with:
-          name: "${{ secrets.CACHIX_CACHE_NAME }}"
-          # # if you chose signing key for write access
-          # signingkey: "${{ secrets.cachix_signing_key }}"
-          # # if you chose api tokens for write access or if you have a private cache
-          authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
-      - run: nix --accept-flake-config build .#packages.aarch64-linux.${{ matrix.package }}
+          cachix-name: ${{ secrets.CACHIX_CACHE_NAME }}
+          cachix-auth-token: ${{ secrets.CACHIX_AUTH_TOKEN }}
+          build-targets: .#packages.aarch64-linux.${{ matrix.package }}
 
   build-vendor-packages-2:
     needs: build-vendor-packages-1
-
     strategy:
-      # Continue with the remaining packages if one fails
       fail-fast: false
-
       matrix:
         package:
           # ffmpeg depends on ffmpeg-headless, libadwaita
           - ffmpeg_8
-
     runs-on: ubuntu-24.04-arm
-
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: ./.github/actions/setup-nix-action
-      - uses: cachix/cachix-action@ae1cbf444b9889291590b7d87f4b676406df16aa # v17
+      - uses: ./.github/actions/nix-build-cachix
         with:
-          name: "${{ secrets.CACHIX_CACHE_NAME }}"
-          # # if you chose signing key for write access
-          # signingkey: "${{ secrets.cachix_signing_key }}"
-          # # if you chose api tokens for write access or if you have a private cache
-          authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
-      - run: nix --accept-flake-config build .#packages.aarch64-linux.${{ matrix.package }}
+          cachix-name: ${{ secrets.CACHIX_CACHE_NAME }}
+          cachix-auth-token: ${{ secrets.CACHIX_AUTH_TOKEN }}
+          build-targets: .#packages.aarch64-linux.${{ matrix.package }}
 
   build-vendor-packages-3:
     needs: build-vendor-packages-2
-
     strategy:
-      # Continue with the remaining packages if one fails
       fail-fast: false
-
       matrix:
         package:
           # - kodi
@@ -110,43 +82,28 @@ jobs:
           # - kodi-wayland
           - rpicam-apps # ~3 minutes
           - vlc
-
     runs-on: ubuntu-24.04-arm
-
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: ./.github/actions/setup-nix-action
-      - uses: cachix/cachix-action@ae1cbf444b9889291590b7d87f4b676406df16aa # v17
+      - uses: ./.github/actions/nix-build-cachix
         with:
-          name: "${{ secrets.CACHIX_CACHE_NAME }}"
-          # # if you chose signing key for write access
-          # signingkey: "${{ secrets.cachix_signing_key }}"
-          # # if you chose api tokens for write access or if you have a private cache
-          authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
-      - run: nix --accept-flake-config build .#packages.aarch64-linux.${{ matrix.package }}
+          cachix-name: ${{ secrets.CACHIX_CACHE_NAME }}
+          cachix-auth-token: ${{ secrets.CACHIX_AUTH_TOKEN }}
+          build-targets: .#packages.aarch64-linux.${{ matrix.package }}
 
   build-installer-system:
     needs:
       - build-raspberrypi-kernel
       - build-vendor-packages-1
-
     strategy:
-      # Continue with the remaining packages if one fails
       fail-fast: false
-
       matrix:
         version: ["02", "3", "4", "5"]
-
     runs-on: ubuntu-24.04-arm
-
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: ./.github/actions/setup-nix-action
-      - uses: cachix/cachix-action@ae1cbf444b9889291590b7d87f4b676406df16aa # v17
+      - uses: ./.github/actions/nix-build-cachix
         with:
-          name: "${{ secrets.CACHIX_CACHE_NAME }}"
-          # # if you chose signing key for write access
-          # signingkey: "${{ secrets.cachix_signing_key }}"
-          # # if you chose api tokens for write access or if you have a private cache
-          authtoken: ${{ secrets.cachix_auth_token }}
-      - run: nix --accept-flake-config build .#nixosConfigurations.rpi${{ matrix.version }}-installer.config.system.build.toplevel
+          cachix-name: ${{ secrets.CACHIX_CACHE_NAME }}
+          cachix-auth-token: ${{ secrets.CACHIX_AUTH_TOKEN }}
+          build-targets: .#nixosConfigurations.rpi${{ matrix.version }}-installer.config.system.build.toplevel
