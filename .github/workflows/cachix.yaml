@@ -52,11 +52,6 @@ jobs:
 
           - ffmpeg_8-headless # v7 took ~5 minutes
 
-          # - kodi
-          - kodi-gbm # ~40 minutes
-          # - kodi-wayland
-
-          - rpicam-apps # ~3 minutes
           - libcamera # ~3 minutes
           - libpisp # ~1 minutes
           # - libraspberrypi
@@ -84,8 +79,36 @@ jobs:
 
       matrix:
         package:
-          # Depends on ffmpeg-headless. Avoid concurrent builds to prevent OOM errors.
+          # ffmpeg depends on ffmpeg-headless, libadwaita
           - ffmpeg_8
+
+    runs-on: ubuntu-24.04-arm
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup-nix-action
+      - uses: cachix/cachix-action@ae1cbf444b9889291590b7d87f4b676406df16aa # v17
+        with:
+          name: "${{ secrets.CACHIX_CACHE_NAME }}"
+          # # if you chose signing key for write access
+          # signingkey: "${{ secrets.cachix_signing_key }}"
+          # # if you chose api tokens for write access or if you have a private cache
+          authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
+      - run: nix --accept-flake-config build .#packages.aarch64-linux.${{ matrix.package }}
+
+  build-vendor-packages-3:
+    needs: build-vendor-packages-2
+
+    strategy:
+      # Continue with the remaining packages if one fails
+      fail-fast: false
+
+      matrix:
+        package:
+          # - kodi
+          - kodi-gbm # ~40 minutes
+          # - kodi-wayland
+          - rpicam-apps # ~3 minutes
           - vlc
 
     runs-on: ubuntu-24.04-arm
