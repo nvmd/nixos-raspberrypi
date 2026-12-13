@@ -140,6 +140,18 @@ Configuration options for the bootloader are in `boot.loader.raspberry-pi` (defi
 
 Raspberry's `config.txt` can be configured with `hardware.raspberry-pi.config` options, see `modules/configtxt.nix` as an example (this is the default configuration as provided by RaspberryPi OS, but translated to nix format).
 
+### Boot assessment with tryboot
+
+With the generational `kernel` bootloader on a Raspberry Pi 4 or 5, `boot.loader.raspberry-pi.bootCounting.enable` follows systemd's [Automatic Boot Assessment](https://systemd.io/AUTOMATIC_BOOT_ASSESSMENT/), like `boot.loader.systemd-boot.bootCounting`, using the firmware's [`tryboot`](https://www.raspberrypi.com/documentation/computers/config_txt.html#the-tryboot-filter):
+
+- `nixos-rebuild boot` or `switch` installs the new generation as *indeterminate*: `tryboot.txt` points at its folder and `config.txt` is left alone.
+- The next `systemctl reboot` boots it once. If it reaches `boot-complete.target`, bless it with `raspberrypi-bless-boot good` (or set `bootCounting.autoBless = true`), which makes it the default.
+- Any other boot, after a hang, a panic or a reboot before blessing, boots the previous *good* generation again, and the new one is marked *bad*.
+
+Order your own health checks before `boot-complete.target`. Rebooting a boot that fails them is left to your configuration, as with systemd-boot. `raspberrypi-bless-boot status` prints `good`, `bad`, `indeterminate` or `clean`.
+
+The boot code at the root of the firmware partition (`start*.elf`, `fixup*.dat`) is shared by all generations. On a Raspberry Pi 5, which does not boot from it, a change is reported and not installed; on a Raspberry Pi 4 the install refuses.
+
 ## Options for advanced usage
 
 Options for a more fine-grained control:
