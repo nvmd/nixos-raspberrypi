@@ -16,7 +16,7 @@ runs:
   using: composite
   steps:
     - uses: ./.github/actions/setup-nix-action
-    - uses: cachix/cachix-action@ae1cbf444b9889291590b7d87f4b676406df16aa # v17
+    - uses: cachix/cachix-action@db925c3132f7fabf33e4c53b1da69595cfb2405a # v17
       with:
         name: ${{ inputs.cachix-name }}
         authToken: ${{ inputs.cachix-auth-token }}
