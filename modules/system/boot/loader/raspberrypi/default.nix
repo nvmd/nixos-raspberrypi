@@ -16,6 +16,7 @@ let
     bootloader {
       inherit pkgs;
       inherit (cfg) nixosGenerationsDir;
+      configTxt = cfg.configTxtPackage;
 
       firmwareInstaller = "${raspberryPiFirmware {
         inherit pkgs;
@@ -42,6 +43,7 @@ let
     {
       pkgs,
       nixosGenerationsDir,
+      configTxt,
       firmwareInstaller,
       nixosGenBuilder,
     }:
@@ -53,13 +55,17 @@ let
         inherit (pkgs) bash;
         path = pkgs.lib.makeBinPath [
           pkgs.coreutils
+          pkgs.gnugrep
           pkgs.gnused
+          pkgs.util-linux
         ];
 
         # NixOS-generations -independent
         installFirmwareBuilder = firmwareInstaller;
         # NixOS-generations -dependent
         inherit nixosGenerationsDir nixosGenBuilder;
+        # tryboot.txt for boot assessment (`-a`)
+        inherit configTxt;
       };
     }
   );
@@ -120,6 +126,7 @@ let
         inherit (pkgs) bash;
         path = pkgs.lib.makeBinPath [
           pkgs.coreutils
+          pkgs.diffutils
         ];
 
         inherit firmware configTxt;
@@ -180,12 +187,21 @@ let
       "-f ${cfg.firmwarePath}"
       "-c"
     ];
-    kernel = lib.concatStringsSep " " [
-      "${mkBootloader pkgs}"
-      "-g ${toString cfg.configurationLimit}"
-      "-f ${cfg.firmwarePath}"
-      "-c"
-    ];
+    kernel = lib.concatStringsSep " " (
+      [
+        "${mkBootloader pkgs}"
+        "-g ${toString cfg.configurationLimit}"
+        "-f ${cfg.firmwarePath}"
+      ]
+      # Install new generations as indeterminate (./boot-counting.nix).
+      # Raspberry Pi 5 does not boot from the shared boot code, so a change
+      # there only warns; earlier models do, so it cannot be assessed.
+      ++ lib.optionals cfg.bootCounting.enable [
+        "-a"
+        "-s ${if cfg.variant == "5" then "warn" else "refuse"}"
+      ]
+      ++ [ "-c" ]
+    );
   };
 
   # firmware: caller must provide `-c <nixos configuration>` and  `-f <firmware target path>`
@@ -218,6 +234,8 @@ let
 in
 
 {
+  imports = [ ./boot-counting.nix ];
+
   options = {
 
     boot.loader.raspberry-pi = {
