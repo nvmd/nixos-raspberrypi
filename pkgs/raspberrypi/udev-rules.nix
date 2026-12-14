@@ -10,14 +10,15 @@
 
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "raspberrypi-udev-rules";
-  version = "20260202";
+  version = "20260914";
 
   # https://github.com/RPi-Distro/raspberrypi-sys-mods/tree/pios/trixie
   src = fetchFromGitHub {
     owner = "RPi-Distro";
     repo = "raspberrypi-sys-mods";
-    rev = "49b5eb5aa5038b468e4bc077cfa433630a895ea2";
-    hash = "sha256-Yp0gey6FbFHDaZEQBNGDwZ4rhF7l9xgj/Cg/9h5PXkY=";
+    # tags are `pios/1%<version>`, `%` is escaped for the archive url
+    tag = "pios/1%25${finalAttrs.version}";
+    hash = "sha256-QlFf0wjPYHRLOSEGsC1Ld2pdOaxXdy/ax0nHS+D9Stk=";
   };
 
   installPhase = ''
@@ -28,6 +29,10 @@ stdenvNoCC.mkDerivation (finalAttrs: {
 
     rules_usr_lib_src=usr/lib/udev/rules.d
     declare -a rules_usr_lib=(
+      # since 20260612 this rule restrict the video group access to
+      # `/dev/vcio_{gencmd,crypto}`
+      # which are created by the kernels in this flake only since 6.18.xx.
+      # `vcgencmd` always needs root privileges on the earlier kernels
       10-vc.rules
 
       # Disabled: requires the i2cprobe helper script with NixOS path fixes.
@@ -41,12 +46,20 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       60-i2c-aliases.rules
       ${if withCpuGovernorConfig then "60-ondemand-governor.rules" else ""}
       60-piolib.rules
+      # nixpkgs' picotool provides exactly the same rules. enable with
+      # `services.udev.packages = [ pkgs.picotool ];`
+      # 60-picotool.rules
       61-drm.rules
       70-microbit.rules
 
       # Hides a NOOBS "SETTINGS" ext4 partition from UDisks.
       # NOOBS was discontinued in 2020 and NixOS was never installed via it.
       # 80-noobs.rules
+
+      # Enables TRIM on Raspberry Pi USB flash drives.
+      86-rpi-trim.rules
+      # Raises the max transfer size of Raspberry Pi USB mass-storage devices.
+      87-usb-storage-maxsectors.rules
 
       99-com.rules
     )
@@ -73,6 +86,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
     for i in $out/lib/udev/rules.d/*.rules; do
       substituteInPlace $i \
         --replace-quiet \"/bin/sh \"${bash}/bin/sh \
+        --replace-quiet \"/usr/bin/sh \"${bash}/bin/sh \
         --replace-quiet \"/bin/grep \"${lib.getExe gnugrep} \
         --replace-quiet \"/bin/chgrp \"${coreutils}/bin/chgrp \
         --replace-quiet \"/bin/chmod \"${coreutils}/bin/chmod \
