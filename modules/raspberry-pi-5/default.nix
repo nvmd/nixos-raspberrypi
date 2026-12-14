@@ -10,7 +10,7 @@
 
   boot.loader.raspberry-pi = {
     variant = "5";
-    bootloader = lib.mkDefault "kernelboot";
+    bootloader = lib.mkDefault "kernel";
     firmwarePackage = lib.mkDefault pkgs.raspberrypifw;
   };
 
