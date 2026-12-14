@@ -131,7 +131,7 @@ final: prev: {
   vlc = prev.vlc.overrideAttrs (
     finalAttrs: old: {
       pname = old.pname + "-rpi";
-      version = "3.0.23-0+deb13u1+rpt1";
+      version = "3.0.24-0+deb13u1+rpt3";
 
       # https://github.com/RPi-Distro/vlc/commits/pios/trixie
       src = prev.fetchFromGitHub {
@@ -139,7 +139,7 @@ final: prev: {
         repo = "vlc";
         # tags are `pios/1%<version>`, `%` is escaped for the archive url
         tag = "pios/1%25${finalAttrs.version}";
-        hash = "sha256-/BTXZX8BG1B9FOetYbfE8kAkZRN+2LOy1FDgwLEwucw=";
+        hash = "sha256-+nbD/2TzxYmvCqYZvMUCjSpwo99xqcw64yNr9S8aR3w=";
       };
     }
   );
