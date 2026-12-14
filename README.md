@@ -114,8 +114,10 @@ imports = with nixos-raspberrypi.nixosModules; [
   # Base board support modules
   <board>.base
 
-  # (Potentially) All boards
-  usb-gadget-ethernet # Configures USB Gadget/Ethernet - Ethernet emulation over USB
+  # Configures USB Gadget/Ethernet - Ethernet emulation over USB, enable with
+  # `hardware.raspberry-pi.usb-gadget-ethernet.enable = true;`
+  <board>.usb-gadget-ethernet
+
   <board>.wireless  # Optional `brcmfmac` wifi kernel module
                     # configuration as provided by firmware-nonfree
   <board>.bluetooth

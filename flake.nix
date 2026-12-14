@@ -107,7 +107,16 @@
 
         pisugar-3 = import ./modules/pisugar-3.nix;
 
-        usb-gadget-ethernet = import ./modules/usb-gadget-ethernet.nix;
+        # deprecated, use `<board>.usb-gadget-ethernet`
+        usb-gadget-ethernet = {
+          imports = [ ./modules/usb-gadget-ethernet.nix ];
+          warnings = [
+            ''
+              nixos-raspberrypi: `nixosModules.usb-gadget-ethernet` is deprecated,
+              use `nixosModules.<board>.usb-gadget-ethernet` instead
+            ''
+          ];
+        };
 
         raspberry-pi-5 = {
           base = import ./modules/raspberry-pi-5;
@@ -115,6 +124,7 @@
           display-rp1 = import ./modules/raspberry-pi-5/display-rp1.nix;
           bluetooth = import ./modules/bluetooth.nix;
           wireless = import ./modules/wireless.nix;
+          usb-gadget-ethernet = import ./modules/usb-gadget-ethernet.nix;
           page-size-16k = import ./modules/raspberry-pi-5/page-size-16k.nix;
         };
 
@@ -123,6 +133,7 @@
           display-vc4 = import ./modules/display-vc4.nix;
           bluetooth = import ./modules/bluetooth.nix;
           wireless = import ./modules/wireless.nix;
+          usb-gadget-ethernet = import ./modules/usb-gadget-ethernet.nix;
           # work-in-progress, untested
           case-argonone = import ./modules/case-argononev2.nix { inherit argononed; };
         };
@@ -130,6 +141,7 @@
         raspberry-pi-3 = {
           base = import ./modules/raspberry-pi-3.nix;
           wireless = import ./modules/wireless.nix;
+          usb-gadget-ethernet = import ./modules/usb-gadget-ethernet.nix;
         };
 
         raspberry-pi-02 = {
@@ -137,6 +149,7 @@
           display-vc4 = import ./modules/display-vc4.nix;
           bluetooth = import ./modules/bluetooth.nix;
           wireless = import ./modules/wireless.nix;
+          usb-gadget-ethernet = import ./modules/usb-gadget-ethernet.nix;
         };
       };
 
@@ -319,8 +332,9 @@
                 imports = with nixos-raspberrypi.nixosModules; [
                   # Hardware configuration
                   raspberry-pi-02.base
-                  usb-gadget-ethernet
+                  raspberry-pi-02.usb-gadget-ethernet
                 ];
+                hardware.raspberry-pi.usb-gadget-ethernet.enable = true;
               }
             )
             custom-user-config
