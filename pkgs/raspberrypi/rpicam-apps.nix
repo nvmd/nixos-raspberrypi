@@ -38,7 +38,7 @@ stdenv.mkDerivation (finalAttrs: {
   src = fetchFromGitHub {
     owner = "raspberrypi";
     repo = "rpicam-apps";
-    rev = "v${finalAttrs.version}";
+    tag = "v${finalAttrs.version}";
     hash = "sha256-emPjvey38bnxkj0s/DkKxEmiauCZQ8MyD3TfEHJbe7Y=";
   };
 

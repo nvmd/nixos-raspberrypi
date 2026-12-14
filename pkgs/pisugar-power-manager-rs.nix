@@ -13,7 +13,7 @@ rustPlatform.buildRustPackage rec {
   src = fetchFromGitHub {
     owner = "PiSugar";
     repo = "pisugar-power-manager-rs";
-    rev = "v${version}";
+    tag = "v${version}";
     sha256 = "sha256-irzyVKuOBBTpFD7ivgq720+OsesgcapCad446Dk2JWk=";
   };
 

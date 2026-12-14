@@ -26,19 +26,24 @@ jobs:
       matrix:
         include:
           # Release-tagged packages: nix-update picks the newest stable tag
-          - attr: pisugar-power-manager-rs # github:PiSugar/pisugar-power-manager-rs (also bumps cargoHash)
-            args: ""
+          - attr: libcamera # github:raspberrypi/libcamera, overlays/pkgs.nix
+            args: --version-regex='v(\d+\.\d+\.\d+\+rpt\d+)$'
           - attr: rpicam-apps # github:raspberrypi/rpicam-apps
             args: ""
+          - attr: vlc # github:RPi-Distro/vlc, tags `pios/1%<version>`, overlays/pkgs.nix
+            args: --version-regex='^pios/1%(\d+\.\d+\.\d+-\d+\+deb13u\d+\+rpt\d+)$'
 
+          - attr: raspberrypi-udev-rules # github:RPi-Distro/raspberrypi-sys-mods, tags `pios/1%<version>`
+            args: --version-regex='^pios/1%(\d{8}(?:\+\d+)?)$'
           # Rolling vendor sources with no releases: track the default branch HEAD
           # nix-update rewrites the version to `<unstable>-YYYY-MM-DD` + new rev/hash.
           - attr: raspberrypi-utils # github:raspberrypi/utils
             args: "--version=branch"
 
-          # - attr: raspberrypi-udev-rules
-          #   args: "--version=branch=pios/trixie"
-
+          - attr: pisugar-power-manager-rs # github:PiSugar/pisugar-power-manager-rs (also bumps cargoHash)
+            args: --version-regex='v(\d+\.\d+\.\d+)$'
+          - attr: pisugar3-kmod # github:PiSugar/pisugar-power-manager-rs, pisugar-module/
+            args: --version-regex='v(\d+\.\d+\.\d+)$'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup-nix-action
