@@ -170,11 +170,6 @@ let
   builder = {
     # system.build.installBootLoader
     uboot = "${ubootBuilder} -f ${cfg.firmwarePath} -b ${cfg.bootPath} -c";
-    kernelboot = lib.concatStringsSep " " [
-      "${kernelbootBuilder}"
-      "-f ${cfg.firmwarePath}"
-      "-c"
-    ];
     kernelboot-legacy-unsupported = lib.concatStringsSep " " [
       "${kernelbootBuilder}"
       "-f ${cfg.firmwarePath}"
@@ -194,10 +189,6 @@ let
     uboot = {
       firmware = "${populateUbootBuilder}";
       boot = "${populateUbootBuilder}";
-    };
-    kernelboot = {
-      firmware = "${populateKernelbootBuilder}";
-      boot = "${populateKernelbootBuilder}";
     };
     kernelboot-legacy-unsupported = {
       firmware = "${populateKernelbootBuilder}";
@@ -275,11 +266,9 @@ in
         description = ''
           Target path for system firmware (DTBs, etc.) and:
           - kernel: system generations,
-            `<firmwarePath>/<kernelbootNixosGenerationsDir>` will hold files
-            from older generations.
-          - uboot: uboot binary
-          - kernelboot (legacy): system generations,
-            `<firmwarePath>/nixos-kernels` will hold files from older generations.
+            `<firmwarePath>/<nixosGenerationsDir>` will hold files
+            of the older generations.
+          - uboot: uboot binary.
         '';
       };
 
@@ -292,7 +281,7 @@ in
           - or from the vendor's firmware package set with
             `boot.loader.raspberry-pi.firmwarePackage` (when `false`)
 
-          `kernelboot` (legacy), `uboot`: Note that this affects all generations,
+          `uboot`: Note that this affects all generations,
             regardless of the setting value used in their configurations because
             these bootloaders don't effectively distinguish between
             nixos-generations on the level of FIRMWARE
@@ -335,17 +324,16 @@ in
       };
 
       bootloader = lib.mkOption {
-        default = if cfg.variant == "5" then "kernelboot" else "uboot";
+        default = if cfg.variant == "5" then "kernel" else "uboot";
         type = lib.types.enum [
           "kernel"
           "uboot"
-          "kernelboot"
           "kernelboot-legacy-unsupported"
         ];
         description = ''
           Bootloader to use:
           - `"uboot"`: U-Boot
-          - `"kernel"` (new, generational), `"kernelboot"` (legacy):
+          - `"kernel"`:
             The linux kernel is installed directly into the
             firmware directory as expected by the Raspberry Pi boot process.
             This can be useful for newer hardware that doesn't yet have
@@ -368,7 +356,7 @@ in
         example = 10;
         type = lib.types.int;
         description = ''
-          Used only by `kernel` bootloader!
+          Used only by the `kernel` bootloader!
 
           Maximum number of configurations to keep on FIRMWARE partition.
 
@@ -382,7 +370,7 @@ in
           You can specify `os_prefix=` in `config.txt` appropriately to
           temporarily boot the desired nixos generation, e.g. `os_prefix=nixos/103-default/`
 
-          For a maximum number of configurations in the uboot menu see
+          For a maximum number of configurations in the `uboot` menu see
           `boot.loader.generic-extlinux-compatible.configurationLimit`.
         '';
       };
@@ -434,21 +422,16 @@ in
 
   config = lib.mkMerge [
     (lib.mkIf cfg.enable {
-      warnings = lib.optional (cfg.bootloader == "kernelboot") ''
-        RaspberryPi bootloader: "kernelboot" is deprecated, please migrate to "kernel"
+      warnings = let
+        deprecatedBootloader = "kernelboot-legacy-unsupported";
+        newBootloader = "kernel";
+      in lib.optional (cfg.bootloader == deprecatedBootloader) ''
+        RaspberryPi bootloader: "${deprecatedBootloader}" is unsupported, please migrate to "${newBootloader}"
 
         You're using boot.loader.raspberry-pi.bootloader = "${config.boot.loader.raspberry-pi.bootloader}",
-        which is deprecated and will be removed in the future versions of nixos-raspberrypi.
-        Please migrate to `kernel` bootloader, which provides many advantages over the legacy `kernelboot`.
+        which is unsupported and will be removed in the future versions of nixos-raspberrypi.
+        Please migrate to the `${newBootloader}` bootloader, which provides many advantages over the legacy implementation.
         See [PR#61](https://github.com/nvmd/nixos-raspberrypi/pull/61) for more information.
-
-        If you still want to keep the behavior of the old bootloader,
-        please let us know about your usecase and enforce it explicitly with
-        `boot.loader.raspberry-pi.bootloader = "kernelboot-legacy-unsupported"` in your configuration.
-
-        This will ensure that your bootloader stays "kernelboot" even when the default booloader
-        will be changed to "kernel" (for selected boards currently using "kernelboot").
-        The "-legacy-unsupported" suffix will silence this warning until the final deletion.
       '';
 
       assertions =
@@ -501,7 +484,6 @@ in
         cfg.enable
         && (lib.elem cfg.bootloader [
           "kernel"
-          "kernelboot"
           "kernelboot-legacy-unsupported"
         ])
       )

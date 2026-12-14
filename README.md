@@ -189,11 +189,6 @@ The flake provides installation SD card images for Raspberry Pi Zero2, 3, 4, and
 Note: these images are mutable, i.e. they're suitable to be used both as an installation media, and as a ready to use system on the sd-card. The partition table will be expanded to use all the available space during the first boot.
 This can helpful for boards with a single storage device option, like RPi Zero/Zero 2.
 
-> [!TIP]
-> installer images use new generational bootloader for RPi5 by default (see #60),
-> to keep that in your configuration, set `boot.loader.raspberry-pi.bootloader = "kernel"`.
-> This is _recommended_ for new installations.
-
 See `nixosConfigurations.rpi{02,4,5}-installer` in `flake.nix`.
 
 SD image can be built with:
