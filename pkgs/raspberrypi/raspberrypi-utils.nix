@@ -11,13 +11,13 @@
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "raspberrypi-utils";
-  version = "0-unstable-2026-12-11";
+  version = "0-unstable-2026-12-14";
 
   src = fetchFromGitHub {
     owner = "raspberrypi";
     repo = "utils";
-    rev = "f35f8bb97d39ed91d1f8adf5a2d5ab1ed50ecd3c";
-    hash = "sha256-qUE4LSri3CDMKWPxqItGVVqfSBWyGa8XGbkcOexqHos=";
+    rev = "3e640e9e69bc906b22a558c74e7532c581901ae9";
+    hash = "sha256-qClxs6X37Tn6UHGe/0vUrM5+nslXk4mtFkaDQHvR78I=";
   };
 
   # libpio.pc.in joins ${prefix} with CMAKE_INSTALL_{LIB,INCLUDE}DIR, which
