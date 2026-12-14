@@ -9,13 +9,13 @@
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "pisugar${pisugarVersion}-kmod";
-  version = "2.0.0-preview2";
+  version = "2.4.1";
 
   src = fetchFromGitHub {
     owner = "PiSugar";
     repo = "pisugar-power-manager-rs";
     tag = "v${finalAttrs.version}";
-    sha256 = "sha256-dKyCBD4+/0NiN28/0aYhUtGyYQcT9ze0fI/Vlw9LxPI=";
+    sha256 = "sha256-irzyVKuOBBTpFD7ivgq720+OsesgcapCad446Dk2JWk=";
   };
 
   sourceRoot = "${finalAttrs.src.name}/pisugar-module/pisugar-${pisugarVersion}";
