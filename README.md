@@ -118,8 +118,12 @@ imports = with nixos-raspberrypi.nixosModules; [
   # `hardware.raspberry-pi.usb-gadget-ethernet.enable = true;`
   <board>.usb-gadget-ethernet
 
-  <board>.wireless  # Optional `brcmfmac` wifi kernel module
-                    # configuration as provided by firmware-nonfree
+  # Optional `brcmfmac` wifi kernel module configuration
+  # as provided by firmware-nonfree, enable with
+  # `hardware.raspberry-pi.wireless.brcmfmac-options.enable = true;`
+  <board>.wireless
+
+  # Enable with `hardware.raspberry-pi.bluetooth.enable = true;`
   <board>.bluetooth
 
   # RPi4:
