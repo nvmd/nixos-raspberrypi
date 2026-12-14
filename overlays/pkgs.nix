@@ -128,17 +128,20 @@ final: prev: {
     };
   });
 
-  vlc = prev.vlc.overrideAttrs (old: {
-    pname = old.pname + "-rpi";
-    version = "3.0.23";
+  vlc = prev.vlc.overrideAttrs (
+    finalAttrs: old: {
+      pname = old.pname + "-rpi";
+      version = "3.0.23-0+deb13u1+rpt1";
 
-    # https://github.com/RPi-Distro/vlc/commits/pios/trixie
-    src = prev.fetchFromGitHub {
-      owner = "RPi-Distro";
-      repo = "vlc";
-      rev = "88272ce2fbf0ef1671ea64bda9eb6b44fdc4391f";
-      hash = "sha256-/BTXZX8BG1B9FOetYbfE8kAkZRN+2LOy1FDgwLEwucw=";
-    };
-  });
+      # https://github.com/RPi-Distro/vlc/commits/pios/trixie
+      src = prev.fetchFromGitHub {
+        owner = "RPi-Distro";
+        repo = "vlc";
+        # tags are `pios/1%<version>`, `%` is escaped for the archive url
+        tag = "pios/1%25${finalAttrs.version}";
+        hash = "sha256-/BTXZX8BG1B9FOetYbfE8kAkZRN+2LOy1FDgwLEwucw=";
+      };
+    }
+  );
 
 }
