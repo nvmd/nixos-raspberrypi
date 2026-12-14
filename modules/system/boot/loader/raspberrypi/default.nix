@@ -422,17 +422,19 @@ in
 
   config = lib.mkMerge [
     (lib.mkIf cfg.enable {
-      warnings = let
-        deprecatedBootloader = "kernelboot-legacy-unsupported";
-        newBootloader = "kernel";
-      in lib.optional (cfg.bootloader == deprecatedBootloader) ''
-        RaspberryPi bootloader: "${deprecatedBootloader}" is unsupported, please migrate to "${newBootloader}"
+      warnings =
+        let
+          deprecatedBootloader = "kernelboot-legacy-unsupported";
+          newBootloader = "kernel";
+        in
+        lib.optional (cfg.bootloader == deprecatedBootloader) ''
+          RaspberryPi bootloader: "${deprecatedBootloader}" is unsupported, please migrate to "${newBootloader}"
 
-        You're using boot.loader.raspberry-pi.bootloader = "${config.boot.loader.raspberry-pi.bootloader}",
-        which is unsupported and will be removed in the future versions of nixos-raspberrypi.
-        Please migrate to the `${newBootloader}` bootloader, which provides many advantages over the legacy implementation.
-        See [PR#61](https://github.com/nvmd/nixos-raspberrypi/pull/61) for more information.
-      '';
+          You're using boot.loader.raspberry-pi.bootloader = "${config.boot.loader.raspberry-pi.bootloader}",
+          which is unsupported and will be removed in the future versions of nixos-raspberrypi.
+          Please migrate to the `${newBootloader}` bootloader, which provides many advantages over the legacy implementation.
+          See [PR#61](https://github.com/nvmd/nixos-raspberrypi/pull/61) for more information.
+        '';
 
       assertions =
         let
