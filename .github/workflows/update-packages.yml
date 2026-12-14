@@ -27,7 +27,7 @@ jobs:
         include:
           # Release-tagged packages: nix-update picks the newest stable tag
           - attr: pisugar-power-manager-rs # github:PiSugar/pisugar-power-manager-rs (also bumps cargoHash)
-            args: ""
+            args: --version-regex='v(\d+\.\d+\.\d+)$'
           - attr: rpicam-apps # github:raspberrypi/rpicam-apps
             args: ""
 
