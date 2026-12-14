@@ -47,9 +47,16 @@
     "usbhid"
     "usb_storage"
     "vc4"
+
     # vc4 takes over the firmware framebuffer, but needs HDMI DDC (i2c) to bring
-    # up the display
+    # up the display, for the HDMI DDC and EDID reading to work
+    # https://github.com/RPi-Distro/raspberrypi-sys-mods/commit/e5dc38d11080bab400c4ed251e46bb43008bf118
     "i2c_brcmstb"
+    # HDMI DDC bus on BCM2835/6/7 boards is driven by i2c-bcm2835, so it is
+    # needed for EDID reading there in the same way i2c-brcmstb is on BCM2711/2712
+    # https://github.com/RPi-Distro/raspberrypi-sys-mods/commit/30f40408cd997abe8d5bfb46b899e2a2b4d0bb50
+    "i2c_bcm2835"
+
     "pcie_brcmstb" # required for the pcie bus to work
     "reset-raspberrypi" # required for vl805 firmware to load
   ];
