@@ -105,7 +105,7 @@ final: prev: {
     src = prev.fetchFromGitHub {
       owner = "raspberrypi";
       repo = "libcamera";
-      rev = "v${version}";
+      tag = "v${version}";
       hash = "sha256-mw712B2f6nAOdoulJESYIf7+vbLGIafsMX4XXfOP4LI=";
     };
 
