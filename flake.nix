@@ -104,6 +104,7 @@
         default = import ./modules/raspberrypi.nix;
 
         sd-image = import ./modules/installer/sd-card/sd-image-raspberrypi.nix;
+        sd-image-ab = import ./modules/installer/sd-card/sd-image-raspberrypi-ab.nix;
 
         pisugar-3 = import ./modules/pisugar-3.nix;
 
