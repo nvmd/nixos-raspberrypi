@@ -41,5 +41,10 @@ in
         prefixLength = 24;
       }
     ];
+
+    # let networkd continue managing `usb0` as configured above
+    networking.networkmanager.unmanaged = lib.mkIf config.networking.networkmanager.enable [
+      "interface-name:usb0"
+    ];
   };
 }
