@@ -190,7 +190,7 @@ imports = with nixos-raspberrypi.nixosModules; [
 
 # Installer configurations
 
-The flake provides installation SD card images for Raspberry Pi Zero2, 3, 4, and 5, based on <https://github.com/nix-community/nixos-images>. They have several advantages over the "standard" ones, making the installation more user-friendly: mDNS enabled, `iwd` for easier wlan configuration, etc.
+The flake provides installation SD card images for Raspberry Pi Zero2, 3, 4, and 5, based on <https://github.com/nix-community/nixos-images>. They have several advantages over the "standard" ones, making the installation more user-friendly: mDNS enabled, NetworkManager (`nmtui`, `nmcli`) for easier wlan configuration, etc.
 
 Note: these images are mutable, i.e. they're suitable to be used both as an installation media, and as a ready to use system on the sd-card. The partition table will be expanded to use all the available space during the first boot.
 This can helpful for boards with a single storage device option, like RPi Zero/Zero 2.
