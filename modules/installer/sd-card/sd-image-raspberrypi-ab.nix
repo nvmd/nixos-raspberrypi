@@ -82,11 +82,13 @@ in
   options.sdImageAB = {
     bootSlotSize = lib.mkOption {
       type = lib.types.ints.positive;
-      default = 1024;
+      default = 512;
       description = ''
         Size of each boot slot partition (boot_a, boot_b) in MiB.
-        It has to hold the firmware and the kernels and initrds of all
-        generations the bootloader keeps.
+
+        Each slot holds the firmware, and the nixos generations (kernel,
+        initrds, device overlays).
+        Managed by the bootloader `boot.loader.raspberry-pi`.
       '';
     };
 

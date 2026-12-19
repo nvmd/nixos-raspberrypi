@@ -379,7 +379,7 @@
       installerImages =
         let
           nixos = self.nixosConfigurations;
-          mkImage = nixosConfig: nixosConfig.config.system.build.sdImage;
+          mkImage = nixosConfig: nixosConfig.config.system.build.image;
         in
         {
           rpi02 = mkImage nixos.rpi02-installer;
