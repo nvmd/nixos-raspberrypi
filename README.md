@@ -210,7 +210,7 @@ nix --accept-flake-config build .#installerImages.rpi5
 
 Randomly generated connection credentials will be displayed on the screen, once the system is booted.
 
-Network access to Raspberry Pi Zero2 (RPi02) boards is also possible via USB Gadget/Ethernet functionality.
+Network access is also possible via USB Gadget/Ethernet functionality (`usb-gadget-ethernet`).
 
 > [!TIP]
 > You can optionally replace `# YOUR SSH PUB KEY HERE #` in `custom-user-config`
