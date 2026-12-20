@@ -5,6 +5,8 @@
   bash,
   gnugrep,
   coreutils,
+  binutils-unwrapped,
+  diffutils,
   withCpuGovernorConfig ? false,
 }:
 
@@ -92,6 +94,10 @@ stdenvNoCC.mkDerivation (finalAttrs: {
         --replace-quiet \"/bin/chmod \"${coreutils}/bin/chmod \
         --replace-quiet /usr/bin/test ${coreutils}/bin/test
     done
+
+    substituteInPlace $out/lib/udev/rules.d/99-com.rules \
+      --replace-fail '$$(strings ' '$$(${lib.getExe' binutils-unwrapped "strings"} ' \
+      --replace-fail '| cmp ' '| ${lib.getExe' diffutils "cmp"} '
   '';
 
   meta = with lib; {
