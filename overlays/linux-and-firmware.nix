@@ -52,12 +52,12 @@ final: prev: {
 
     (mkBundle final "v6_18_67" {
       fw = final.raspberrypifw_20261207;
-      wFw = final.raspberrypiWirelessFirmware_20261123;
+      wFw = final.raspberrypiWirelessFirmware_20261209;
     })
 
     (mkBundle final "v6_18_65" {
       fw = final.raspberrypifw_20261123;
-      wFw = final.raspberrypiWirelessFirmware_20261123;
+      wFw = final.raspberrypiWirelessFirmware_20261209;
     })
 
     (mkBundle final "v6_18_64" {
