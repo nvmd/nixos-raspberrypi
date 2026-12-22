@@ -59,6 +59,11 @@ addEntry() {
     activeGenerations["$generationName"]=1
 }
 
+# The generation folder an `os_prefix=<gensDir>/<name>/` line in $1 points at.
+prefixOf() {
+    sed -n 's@^os_prefix=@nixosGenerationsDir@/\([A-Za-z0-9._-]*\)/$@\1@p' "$1" | head -n 1
+}
+
 removeObsoleteGenerations() {
     local path="$1"
 
@@ -79,8 +84,14 @@ addAllEntries() {
     local gensDir="$outdir/@nixosGenerationsDir@"
     mkdir -p "$gensDir" || true
 
-    # Add default generation
-    addEntry "$defaultGenerationPath" default "$gensDir"
+    if [ -n "$assess" ]; then
+        # Boot assessment: the folder config.txt boots (the good generation)
+        # is never rewritten or removed, and `default` is not updated.
+        activeGenerations["$goodName"]=1
+    else
+        # Add default generation
+        addEntry "$defaultGenerationPath" default "$gensDir"
+    fi
 
     if [ "$numGenerations" -gt 0 ]; then
         # Add up to $numGenerations generations of the system profile, in reverse
@@ -101,7 +112,60 @@ addAllEntries() {
         done
     fi
 
+    if [ -n "$assess" ] && [ "$defaultGenerationPath" != "$goodSystem" ]; then
+        # The generation to assess, also when it is not in the system profile
+        # or older than the newest $numGenerations.
+        addEntry "$defaultGenerationPath" "$assessName" "$gensDir"
+    fi
+
     removeObsoleteGenerations "$gensDir"
+}
+
+# Name of the folder for the generation $1: `<N>-default` for the newest
+# profile generation that is $1, otherwise its store path hash.
+generationName() {
+    local system="$1"
+    local link
+    for link in $(
+        (cd /nix/var/nix/profiles && ls -d system-*-link) \
+        | sed 's/system-\([0-9]\+\)-link/\1/' \
+        | sort -n -r); do
+        if [ "$(readlink -f "/nix/var/nix/profiles/system-$link-link")" = "$system" ]; then
+            echo "$link-default"
+            return
+        fi
+    done
+    basename "$system" | cut -c 1-32
+}
+
+# Boot assessment (`-a`): install $default as indeterminate. tryboot.txt
+# points at its folder and the next reboot boots it once, through the
+# firmware's tryboot; config.txt is left alone. raspberrypi-bless-boot makes
+# it the default by copying tryboot.txt to config.txt.
+installTryboot() {
+    local tryboot="$fwtarget/tryboot.txt"
+    if [ "$default" = "$goodSystem" ]; then
+        echo "$default is the good generation; nothing to assess"
+        rm -f "$tryboot" "$tryboot.tmp.$$"
+        if grep -qs tryboot /run/systemd/reboot-param; then
+            rm -f /run/systemd/reboot-param
+        fi
+        return
+    fi
+
+    sed "s@^os_prefix=.*@os_prefix=@nixosGenerationsDir@/$assessName/@" @configTxt@ > "$tryboot.tmp.$$"
+    sync "$tryboot.tmp.$$"
+    mv "$tryboot.tmp.$$" "$tryboot"
+    sync "$fwtarget"
+
+    # Installing a generation again assesses it again.
+    rm -f "/var/lib/raspberrypi-bless-boot/bad/$(basename "$default")"
+    # `systemctl reboot` passes this to reboot(2); the firmware driver then
+    # sets the tryboot flag.
+    if [ -d /run/systemd ]; then
+        echo "0 tryboot" > /run/systemd/reboot-param
+    fi
+    echo "installed $default as indeterminate (@nixosGenerationsDir@/$assessName); the next reboot boots it once"
 }
 
 usage() {
@@ -112,14 +176,18 @@ usage() {
 
 default=                # Default configuration
 numGenerations=0        # Number of other generations to keep (kernel, initrd, DTBs, overlays)
+assess=                 # Install as indeterminate with tryboot (boot assessment)
+sharedFirmware=warn     # With -a: warn or refuse when boot code would change
 
 echo "$0: $@"
-while getopts "c:b:g:f:" opt; do
+while getopts "c:b:g:f:as:" opt; do
     case "$opt" in
         c) default="$OPTARG" ;;
         b) boottarget="$OPTARG" ;;
         g) numGenerations="$OPTARG" ;;
         f) fwtarget="$OPTARG" ;;
+        a) assess=1 ;;
+        s) sharedFirmware="$OPTARG" ;;
         \?) usage ;;
     esac
 done
@@ -129,7 +197,43 @@ if [ -z "$boottarget" ] && [ -z "$fwtarget" ]; then
     usage
 fi
 
-if [ -n "$fwtarget" ]; then
+if [ -n "$fwtarget" ] && [ -n "$assess" ]; then
+    default=$(readlink -f "$default")
+    goodName=
+    if [ -f "$fwtarget/config.txt" ]; then
+        goodName=$(prefixOf "$fwtarget/config.txt")
+        if [ -z "$goodName" ] || ! [ -d "$fwtarget/@nixosGenerationsDir@/$goodName" ]; then
+            echo "error: config.txt does not boot a generation under @nixosGenerationsDir@/" >&2
+            exit 1
+        fi
+    fi
+fi
+
+if [ -n "$fwtarget" ] && [ -n "$assess" ] && [ -n "$goodName" ]; then
+    # Serialise with raspberrypi-bless-boot.
+    if [ -d /run/lock ]; then
+        exec 9>/run/lock/raspberrypi-bless-boot.lock
+        flock 9
+    fi
+    goodSystem=$(cat "$fwtarget/@nixosGenerationsDir@/$goodName/system-link")
+    assessName=$(generationName "$default")
+    if [ "$default" != "$goodSystem" ] && [ "$assessName" = "$goodName" ]; then
+        assessName=$(basename "$default" | cut -c 1-32)
+    fi
+    echo "checking nixos-generation-independent firmware..."
+    @installFirmwareBuilder@ -c "$default" -d "$fwtarget" -n -s "$sharedFirmware"
+
+    # A folder of that name may hold another system (a store hash name
+    # reused, or a profile rolled back): replace it.
+    if [ -e "$fwtarget/@nixosGenerationsDir@/$assessName/system-link" ] \
+        && [ "$(cat "$fwtarget/@nixosGenerationsDir@/$assessName/system-link")" != "$default" ]; then
+        rm -rf "$fwtarget/@nixosGenerationsDir@/$assessName"
+    fi
+
+    echo "installing nixos generations..."
+    addAllEntries "$default" "$fwtarget" "$numGenerations"
+    installTryboot
+elif [ -n "$fwtarget" ]; then
     echo "installing nixos-generation-independent firmware..."
     @installFirmwareBuilder@ -c "$default" -d "$fwtarget"
 
