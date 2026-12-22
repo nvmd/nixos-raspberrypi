@@ -48,7 +48,7 @@ let
           inherit nixpkgs trustCaches;
           rpiModules = [
             flib.int.full-nixos-raspberrypi-config
-            self.nixosModules.sd-image
+            self.nixosModules.sd-image-ab
             ../modules/installer/raspberrypi-installer.nix
           ];
         } args;
