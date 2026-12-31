@@ -19,6 +19,15 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup-nix-action
 
+      - name: Allow unprivileged user namespaces
+        # systemd-repart image builds run `unshare --map-root-user` in the nix
+        # sandbox, but ubuntu 24.04 restricts it with apparmor
+        # lift the restrictions, like the mkosi does in
+        # https://github.com/systemd/mkosi/blob/10f43ac773de2320432903e96f6c41cbcf9fc1bb/action.yaml#L62-L66
+        run: |
+          sudo sysctl --ignore --write kernel.apparmor_restrict_unprivileged_unconfined=0
+          sudo sysctl --ignore --write kernel.apparmor_restrict_unprivileged_userns=0
+
       - name: Build image for RPi ${{ matrix.version }}
         run: nix --accept-flake-config build .#installerImages.rpi${{ matrix.version }} --out-link installer-image-rpi${{ matrix.version }}
 
@@ -26,7 +35,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: nixos-installer-image-rpi${{ matrix.version }}
-          path: installer-image-rpi${{ matrix.version }}/sd-image/*.img.zst
+          path: installer-image-rpi${{ matrix.version }}/*.raw.zst
           retention-days: 40
           archive: false
           compression-level: 0
