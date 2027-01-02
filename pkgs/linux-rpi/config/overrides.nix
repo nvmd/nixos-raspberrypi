@@ -7,11 +7,32 @@
 
 with lib.kernel;
 
+{
+  # Debug information is needed for BTF, which nixpkgs enables together with
+  # what depends on it (`SCHED_CLASS_EXT`)
+  DEBUG_INFO_NONE = nixpkgsValue;
+  DEBUG_INFO_DWARF_TOOLCHAIN_DEFAULT = nixpkgsValue;
+
+  # Hardening
+  LEGACY_TIOCSTI = nixpkgsValue;
+  DEFAULT_MMAP_MIN_ADDR = nixpkgsValue;
+
+  # 1 MiB, as the certificates of the signed modules fill the log otherwise
+  LOG_BUF_SHIFT = nixpkgsValue;
+
+  # Offers the self-test modules, and all of them would be built
+  RUNTIME_TESTING_MENU = nixpkgsValue;
+
+  # Other features we don't want to get from the vendor
+  F2FS_FS = nixpkgsValue;
+  UEVENT_HELPER = nixpkgsValue;
+}
+
 # Explicitly disable these Pi 5's RP1 chip drivers on 32-bit ARM, enforcing the vendor kernel config
 # No 32-bit Pi device has a RP1 chip, but nixpkgs enables every driver it
 # can as a module, and these three divide 64-bit numbers in a
 # way that breaks on 32-bit ARM ("__aeabi_uldivmod undefined").
-lib.optionalAttrs (arch != "aarch64") {
+// lib.optionalAttrs (arch != "aarch64") {
   PWM_RP1 = option no;
   I2C_DESIGNWARE_CORE = option no;
   VIDEO_RP1_CFE_DOWNSTREAM = option no;
