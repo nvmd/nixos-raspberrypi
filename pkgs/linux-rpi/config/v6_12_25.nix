@@ -17,6 +17,8 @@ let
     # BINFMT_MISC = module ; # =yes in nixos;
     CMA_SIZE_MBYTES = freeform "5"; # =32 in nixos;
     CPU_FREQ_DEFAULT_GOV_ONDEMAND = yes;
+    # override what nixos sets, only one governor can be the default
+    CPU_FREQ_DEFAULT_GOV_SCHEDUTIL = no;
     # DRM = module ; # =yes in nixos;
     # F2FS_FS = yes ; # =module in nixos;
     FB_SIMPLE = yes;
