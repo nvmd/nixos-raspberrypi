@@ -25,6 +25,7 @@ jobs:
             .#packages.aarch64-linux.linux_rpi${{ matrix.version }}
             .#nixosConfigurations.rpi${{ matrix.version }}-installer.config.boot.kernelPackages.kernel
             .#nixosConfigurations.rpi${{ matrix.version }}-installer.config.boot.kernelPackages.kernel.modules
+            .#nixosConfigurations.rpi${{ matrix.version }}-installer.config.boot.kernelPackages.zfs_2_4
 
   build-vendor-packages-1:
     strategy:
