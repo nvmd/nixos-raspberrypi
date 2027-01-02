@@ -12,20 +12,22 @@
 }@args:
 
 let
+  kernelConfig = import ./config { inherit lib; };
+
   linuxConfig =
     let
       arch = stdenv.hostPlatform.uname.processor;
       mkConfig = name: {
+        inherit name arch;
         defconfig = "${name}_defconfig";
+        # includes the options enforced from "<name>_defconfig" after nixpkgs
+        # overrides some of them, see ./config/default.nix
         structuredExtraConfig =
-          let
-            genericConfig = args.structuredExtraConfig or { };
-            # this is to enforce some of the "<name>_defconfig" kernel options
-            # after nixos overrides some of them
-            # specific to <name> and the arch it is being built for
-            configFixup = args.fixupStructuredConfig.${name}.${arch} or { };
-          in
-          configFixup // genericConfig;
+          kernelConfig.mkStructuredConfig {
+            inherit name arch;
+            version = modDirVersion;
+          }
+          // (args.structuredExtraConfig or { });
       };
     in
     {
@@ -95,6 +97,12 @@ in
         };
 
     ignoreConfigErrors = true;
+
+    extraPassthru = {
+      # used by kernel config fixup generator
+      vendorConfig = { inherit (linuxConfig) name arch defconfig; };
+    }
+    // (args.extraPassthru or { });
 
   }
   // (args.argsOverride or { })
